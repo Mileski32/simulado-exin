@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado EXIN ISFS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .controles {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .resultado {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #27ae60;
+            background-color: #f0f0f0;
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+        }
+        
+        .pergunta-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        
+        .pergunta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .pergunta-numero {
+            font-weight: bold;
+            color: #3498db;
+            font-size: 1.1rem;
+        }
+        
+        .pergunta-texto {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        
+        .opcoes {
+            list-style: none;
+        }
+        
+        .opcao {
+            margin-bottom: 0.5rem;
+            padding: 0.75rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        
+        .opcao:hover {
+            background-color: #f0f7ff;
+            border-color: #3498db;
+        }
+        
+        .opcao input[type="radio"] {
+            margin-right: 1rem;
+            cursor: pointer;
+            transform: scale(1.1);
+        }
+        
+        .opcao label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 1rem;
+        }
+        
+        .correta {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            border-color: #28a745;
+        }
+        
+        .errada {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            border-color: #dc3545;
+        }
+        
+        .gabarito-info {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background-color: #e8f4f8;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+        }
+        
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e8f4f8;
+            border-radius: 4px;
+            font-size: 1rem;
+            color: #2c3e50;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .controles {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📝 Exame Simulado – EXIN ISFS</h1>
+        <p>Treine para o exame com 40 perguntas oficiais</p>
+    </header>
+    
+    <main>
+        <div class="controles">
+            <button onclick="calcularAcertos()">📊 CORRIGIR PROVA</button>
+            <button onclick="limparRespostas()">🔄 LIMPAR RESPOSTAS</button>
+            <div id="resultado" class="resultado">0/40</div>
+        </div>
+        
+        <div id="perguntas-container"></div>
+    </main>
+    
+    <footer>
+        <p>Simulado EXIN ISFS - Clique em "Corrigir Prova" para ver as respostas</p>
+    </footer>
+    
+    <script>
+        // GABARITO OFICIAL (guardado, mas não mostrado)
+        const GABARITO = [
+            'B', // 1
+            'A', // 2
+            'B', // 3
+            'C', // 4
+            'B', // 5
+            'B', // 6
+            'D', // 7
+            'B', // 8
+            'D', // 9
+            'A', // 10
+            'A', // 11
+            'C', // 12
+            'C', // 13
+            'D', // 14
+            'B', // 15
+            'C', // 16
+            'B', // 17
+            'A', // 18
+            'A', // 19
+            'B', // 20
+            'C', // 21
+            'B', // 22
+            'C', // 23
+            'C', // 24
+            'B', // 25
+            'B', // 26
+            'B', // 27
+            'B', // 28
+            'B', // 29
+            'B', // 30
+            'B', // 31
+            'B', // 32
+            'A', // 33
+            'A', // 34
+            'A', // 35
+            'C', // 36 (Por que é necessário manter um plano de recuperação...)
+            'B', // 37
+            'D', // 38
+            'B', // 39
+            'B'  // 40
+        ];
+
+        const perguntas = [
+            {
+                pergunta: "Qual a relação entre dados e informações?",
+                opcoes: [
+                    "A. Dados são informações estruturadas",
+                    "B. Informações são o significado e o valor atribuídos a uma coleção de dados"
+                ]
+            },
+            {
+                pergunta: "A fim de ter uma apólice de seguro de incêndio, o departamento administrativo deve determinar o valor dos dados que gerencia. Qual fator não é importante para determinar o valor dos dados para uma organização?",
+                opcoes: [
+                    "A. O conteúdo dos dados.",
+                    "B. O grau em que, dados ausentes incompletos ou incorretos podem ser recuperados.",
+                    "C. A indispensabilidade dos dados para os processos de negócio.",
+                    "D. Importância dos processos de negócios que fazem uso dos dados."
+                ]
+            },
+            {
+                pergunta: "Um hacker obtém acesso a um servidor Web e pode exibir um arquivo no servidor que contém números de cartão de crédito. Quais princípios de confidencialidade, integridade e disponibilidade (CIA) do arquivo de cartão de crédito são violados?",
+                opcoes: [
+                    "A. Disponibilidade",
+                    "B. Confidencialidade",
+                    "C. Integridade"
+                ]
+            },
+            {
+                pergunta: "Existe uma impressora de rede no corredor da empresa onde você trabalha. Muitos funcionários não vão pegar suas impressões imediatamente e deixam o material na impressora. Quais são as consequências disto com relação à confiabilidade das informações?",
+                opcoes: [
+                    "A. A integridade das informações não pode mais ser garantida",
+                    "B. A disponibilidade das informações não pode mais ser garantida",
+                    "C. A confidencialidade das informações não pode mais ser garantida"
+                ]
+            },
+            {
+                pergunta: "Uma análise de risco bem executada oferece uma grande quantidade de informações úteis. A análise de risco tem quatro principais objetivos. Qual das opções abaixo não é um dos quatro principais objetivos da análise de risco?",
+                opcoes: [
+                    "A. Identificação dos ativos e seus valores",
+                    "B. Implementação de contramedidas",
+                    "C. Estabelecimento do equilíbrio entre os custos de um incidente e os custos de medidas de segurança",
+                    "D. Determinação de vulnerabilidades e ameaças relevantes"
+                ]
+            },
+            {
+                pergunta: "Um departamento administrativo vai determinar os riscos aos quais está exposto. Como denominamos um possível evento que possa comprometer a confiabilidade da informação?",
+                opcoes: [
+                    "A. Dependência",
+                    "B. Ameaça",
+                    "C. Vulnerabilidade",
+                    "D. Risco"
+                ]
+            },
+            {
+                pergunta: "Qual é o propósito do gerenciamento de risco?",
+                opcoes: [
+                    "A. Determinar a probabilidade de ocorrência de um certo risco.",
+                    "B. Determinar os danos causados por possíveis incidentes de segurança.",
+                    "C. Delinear as ameaças a que estão expostos os recursos de TI.",
+                    "D. Utilizar medidas para reduzir os riscos para um nível aceitável."
+                ]
+            },
+            {
+                pergunta: "Há alguns anos você começou sua empresa, que já cresceu de 1 para 20 empregados. As informações de sua empresa valem mais e mais e já passaram os dias em que você podia manter tudo em suas próprias mãos. Você está ciente de que precisa tomar medidas, mas quais? Você contrata um consultor, que o aconselha a começar com uma análise de risco qualitativa. O que é uma análise de risco qualitativa?",
+                opcoes: [
+                    "A. Esta análise segue um cálculo preciso de probabilidade estatística a fim de calcular a exata perda causada pelo dano",
+                    "B. Esta análise é baseada em cenários e situações e produz uma visão subjetiva de possíveis ameaças"
+                ]
+            },
+            {
+                pergunta: "Houve um incêndio em uma filial da companhia Midwest Insurance. Os bombeiros chegaram rapidamente ao local e puderam apagar o fogo antes que se espalhasse e queimasse toda a instalação. O servidor, entretanto, foi destruído pelo fogo. As fitas de segurança (backup) mantidas em outra sala derreteram e muitos outros documentos foram perdidos definitivamente. Qual é um exemplo de dano indireto causado pelo incêndio?",
+                opcoes: [
+                    "A. Fitas de segurança (backup) derretidas",
+                    "B. Sistemas de computação queimados",
+                    "C. Documentos queimados",
+                    "D. Danos provocados pela água dos extintores de incêndio"
+                ]
+            },
+            {
+                pergunta: "Você é o proprietário de uma companhia de correio (courier), SpeeDelivery. Você realizou uma análise de risco e agora quer determinar sua estratégia de risco. Você decide tomar medidas contra os grandes riscos, mas não contra os pequenos riscos. Como é chamada a estratégia de risco adotada neste caso?",
+                opcoes: [
+                    "A. Retenção de risco",
+                    "B. Prevenção de risco",
+                    "C. Redução de risco"
+                ]
+            },
+            {
+                pergunta: "O que é um exemplo de uma ameaça humana?",
+                opcoes: [
+                    "A. Um pen drive que passa vírus para a rede.",
+                    "B. Muito pó na sala do servidor.",
+                    "C. Uma fuga de energia que causa uma falha no fornecimento de eletricidade."
+                ]
+            },
+            {
+                pergunta: "O que é um exemplo de uma ameaça humana?",
+                opcoes: [
+                    "A. Um relâmpago",
+                    "B. Fogo",
+                    "C. Phishing"
+                ]
+            },
+            {
+                pergunta: "Você trabalha no escritório de uma grande companhia. Você recebe um telefonema de uma pessoa dizendo ser do helpdesk. Ela pede para que você lhe diga sua senha. Que tipo de ameaça é esta?",
+                opcoes: [
+                    "A. Ameaça natural",
+                    "B. Ameaça organizacional",
+                    "C. Engenharia social"
+                ]
+            },
+            {
+                pergunta: "Um incêndio interrompe os trabalhos da filial de uma empresa de seguros de saúde. Os funcionários são transferidos para escritórios vizinhos para continuar seu trabalho. No ciclo de vida do incidente, onde são encontrados os acordos stand-by (plano de contingência)?",
+                opcoes: [
+                    "A. Entre a ameaça e o incidente",
+                    "B. Entre a recuperação e a ameaça",
+                    "C. Entre os danos e a recuperação",
+                    "D. Entre o incidente e os danos"
+                ]
+            },
+            {
+                pergunta: "Informações envolvem inúmeros aspectos de confiabilidade, a qual é constantemente ameaçada. Exemplos de ameaças são: um cabo se soltar, informações alteradas por acidente, dados que são usados para fins particulares ou falsificados. Qual destes exemplos é uma ameaça à integridade?",
+                opcoes: [
+                    "A. Um cabo solto",
+                    "B. Exclusão acidental de dados",
+                    "C. Utilização privada de dados"
+                ]
+            },
+            {
+                pergunta: "Um funcionário nega o envio de uma mensagem específica. Qual o aspecto de confiabilidade da informação está em risco aqui?",
+                opcoes: [
+                    "A. Disponibilidade",
+                    "B. Exatidão",
+                    "C. Integridade",
+                    "D. Confidencialidade"
+                ]
+            },
+            {
+                pergunta: "Qual a melhor maneira de descrever o objetivo da política de segurança da informação?",
+                opcoes: [
+                    "A. A política documenta a análise de riscos e a busca de contramedidas.",
+                    "B. A política fornece orientação e apoio à gestão em matéria de segurança da informação.",
+                    "C. A política torna o plano de segurança concreto, fornecendo-lhe os detalhes necessários.",
+                    "D. A política fornece percepções sobre as ameaças e as possíveis consequências."
+                ]
+            },
+            {
+                pergunta: "Um incidente de segurança relacionado com um servidor Web é relatado a um funcionário do helpdesk. Sua colega tem mais experiência em servidores Web; então, ele transfere o caso para ela. Qual termo descreve essa transferência?",
+                opcoes: [
+                    "A. Escalonamento funcional",
+                    "B. Escalonamento hierárquico"
+                ]
+            },
+            {
+                pergunta: "Uma funcionária trabalhador de uma companhia de seguros descobre que a data de validade de uma política foi alterada sem seu conhecimento. Ela é a única pessoa autorizada a fazer isso. Ela relata este incidente de segurança ao helpdesk. O atendente do help desk registra as seguintes informações sobre este incidente: data e hora, descrição do incidente, possíveis consequências do incidente. Qual a informação mais importante sobre o incidente está faltando aqui?",
+                opcoes: [
+                    "A. O nome da pessoa que denunciou o incidente",
+                    "B. O nome do pacote de software",
+                    "C. O número do PC",
+                    "D. Uma lista de pessoas que foram informadas sobre o incidente"
+                ]
+            },
+            {
+                pergunta: "No ciclo de incidente há quatro etapas sucessivas. Qual é a etapa que sucede o incidente?",
+                opcoes: [
+                    "A. Ameaça",
+                    "B. Dano",
+                    "C. Recuperação"
+                ]
+            },
+            {
+                pergunta: "Qual das seguintes medidas é uma medida preventiva?",
+                opcoes: [
+                    "A. Instalação de um sistema de registro de eventos (log) que permite que mudanças em um sistema sejam reconhecidas",
+                    "B. Desativação de todo tráfego internet depois que um hacker ganhou acesso aos sistemas da companhia",
+                    "C. Armazenamento de informações sigilosas em um cofre"
+                ]
+            },
+            {
+                pergunta: "Qual das opções abaixo é uma medida repressiva em caso de incêndio?",
+                opcoes: [
+                    "A. Fazer um seguro contra incêndio",
+                    "B. Apagar o fogo depois que o incêndio for detectado pelo detector de incêndio",
+                    "C. Reparar os danos causados pelo incêndio"
+                ]
+            },
+            {
+                pergunta: "Qual é o objetivo da classificação da informação?",
+                opcoes: [
+                    "A. Criar um manual sobre como manusear dispositivos móveis",
+                    "B. Aplicar identificações que facilitem o reconhecimento das informações",
+                    "C. Estruturar as informações de acordo com sua confidencialidade"
+                ]
+            },
+            {
+                pergunta: "Quem é autorizado a mudar a classificação de um documento?",
+                opcoes: [
+                    "A. O autor do documento",
+                    "B. O administrador do documento",
+                    "C. O proprietário do documento",
+                    "D. O gerente do proprietário do documento"
+                ]
+            },
+            {
+                pergunta: "O acesso à sala de computadores está bloqueado por um leitor de crachás. Somente o Departamento de Gerenciamento de Sistemas tem um crachá. Que tipo de medida de segurança é essa?",
+                opcoes: [
+                    "A. Uma medida de segurança corretiva",
+                    "B. Uma medida de segurança física",
+                    "C. Uma medida de segurança lógica",
+                    "D. Uma medida de segurança repressiva"
+                ]
+            },
+            {
+                pergunta: "A autenticação forte é necessária para acessar áreas altamente protegidas. Em caso de autenticação forte a identidade de uma pessoa é verificada através de três fatores. Qual fator é verificado quando é preciso mostrar um crachá de acesso?",
+                opcoes: [
+                    "A. Algo que você é",
+                    "B. Algo que você tem",
+                    "C. Algo que você sabe"
+                ]
+            },
+            {
+                pergunta: "Na segurança física, múltiplas zonas em expansão (anéis de proteção) podem ser aplicadas, nas quais diferentes medidas podem ser adotadas. O que não é um anel de proteção?",
+                opcoes: [
+                    "A. Edifício",
+                    "B. Anel médio",
+                    "C. Objeto",
+                    "D. Anel externo"
+                ]
+            },
+            {
+                pergunta: "Qual das ameaças listadas abaixo pode ocorrer como resultado da ausência de uma medida de segurança física?",
+                opcoes: [
+                    "A. Um usuário pode ver os arquivos pertencentes a outro",
+                    "B. Um servidor é desligado por causa de superaquecimento",
+                    "C. Um documento confidencial é deixado na impressora",
+                    "D. Hackers podem entrar livremente na rede de computadores"
+                ]
+            },
+            {
+                pergunta: "Qual das seguintes medidas de segurança é uma medida técnica?",
+                opcoes: [
+                    "A. Atribuição de informações a um proprietário",
+                    "B. Criptografia de arquivos",
+                    "C. Criação de uma política que define o que é e não é permitido no e-mail",
+                    "D. Armazenamento de senhas de gerenciamento do sistema em um cofre"
+                ]
+            },
+            {
+                pergunta: "As cópias de segurança (backup) do servidor central são mantidas na mesma sala fechada que o servidor. Que risco a organização enfrenta?",
+                opcoes: [
+                    "A. Se o servidor falhar, levará um longo tempo antes que o servidor esteja novamente em funcionamento.",
+                    "B. Em caso de incêndio, é impossível recuperar o sistema ao seu estado anterior.",
+                    "C. Ninguém é responsável pelos backups.",
+                    "D. Pessoas não autorizadas têm acesso fácil aos backups."
+                ]
+            },
+            {
+                pergunta: "Que tipo de malware cria uma rede de computadores contaminados?",
+                opcoes: [
+                    "A. Bomba Lógica",
+                    "B. Storm Worm ou Botnet",
+                    "C. Cavalo de Troia",
+                    "D. Spyware"
+                ]
+            },
+            {
+                pergunta: "Em uma organização, o agente de segurança detecta que a estação de trabalho de um funcionário está infectada com software malicioso. O software malicioso foi instalado como resultado de um ataque direcionado de phishing. Qual ação é a mais benéfica para evitar esses incidentes no futuro?",
+                opcoes: [
+                    "A. Implementar a tecnologia MAC",
+                    "B. Iniciar um programa de conscientização de segurança",
+                    "C. Atualizar as regras do firewall",
+                    "D. Atualizar as assinaturas do filtro de spam"
+                ]
+            },
+            {
+                pergunta: "Você trabalha no departamento de TI de uma empresa de tamanho médio. Informações confidenciais têm caído em mãos erradas por várias vezes. Isso tem prejudicado a imagem da companhia. Você foi solicitado a propor medidas de segurança organizacional em laptops para sua companhia. Qual o primeiro passo que você deveria dar?",
+                opcoes: [
+                    "A. Formular uma política para tratar da segurança de dispositivos móveis (PDAs, laptops, smartphones, pen drive)",
+                    "B. Designar uma equipe de segurança",
+                    "C. Criptografar os discos rígidos dos laptops e mídias de armazenamento externo, como pen drives",
+                    "D. Estabelecer uma política de controle de acesso"
+                ]
+            },
+            {
+                pergunta: "Qual é o nome do sistema que garante a coerência da segurança da informação na organização?",
+                opcoes: [
+                    "A. Sistema de Gestão de Segurança da Informação (SGSI)",
+                    "B. Rootkit",
+                    "C. Regulamentos de segurança para informações especiais do governo"
+                ]
+            },
+            {
+                pergunta: "Como se chama o processo de 'definir se a identidade de alguém é correta'?",
+                opcoes: [
+                    "A. Autenticação",
+                    "B. Autorização",
+                    "C. Identificação"
+                ]
+            },
+            {
+                pergunta: "Por que é necessário manter um plano de recuperação de desastres atualizado e testá-lo regularmente?",
+                opcoes: [
+                    "A. A fim de sempre ter acesso às cópias de segurança (backups) recentes, que estão localizadas fora do escritório",
+                    "B. Para ser capaz de lidar com as falhas que ocorrem diariamente",
+                    "C. Porque, de outra forma, na eventualidade de uma grande interrupção, as medidas tomadas e os procedimentos previstos podem não ser adequados ou podem estar desatualizados",
+                    "D. Porque isso é exigido pela lei de proteção de dados pessoais"
+                ]
+            },
+            {
+                pergunta: "Com base em qual legislação alguém pode pedir para inspecionar seus dados pessoais que tenham sido registrados (em países onde a lei é aplicável)?",
+                opcoes: [
+                    "A. A Lei de Registros Públicos",
+                    "B. A Lei de Proteção de Dados Pessoais",
+                    "C. A Lei de Crimes de Informática",
+                    "D. A Lei de Acesso Público a Informações do Governo"
+                ]
+            },
+            {
+                pergunta: "Qual é a legislação ou ato regulatório relacionado à segurança da informação que pode ser imposto a todas as organizações (em países onde a lei é aplicável)?",
+                opcoes: [
+                    "A. Direito de Propriedade Intelectual",
+                    "B. ISO/IEC 27001:2013",
+                    "C. ISO/IEC 27002:2013",
+                    "D. Legislação de proteção de dados pessoais"
+                ]
+            },
+            {
+                pergunta: "Você é o proprietário de uma companhia de correio (courier), SpeeDelivery. Você emprega algumas pessoas que, enquanto esperam para fazer as entregas, podem realizar outras tarefas. Você percebe, no entanto, que eles usam esse tempo para enviar e ler seus e-mails particulares e navegar na Internet. Em termos legais, de que forma o uso da internet e do e-mail pode ser melhor regulado?",
+                opcoes: [
+                    "A. Instalando um aplicativo que impeça o acesso a certos sites da Internet e que realizem filtragem em arquivos anexados a e-mails",
+                    "B. Elaborando um código de conduta para o uso da internet e do e-mail, no qual os direitos e obrigações tanto do empregador quanto dos empregados estejam claramente declarados",
+                    "C. Implementando normas de privacidade",
+                    "D. Instalando rastreadores de vírus"
+                ]
+            },
+            {
+                pergunta: "Em quais condições é permitido a um empregador verificar se os serviços de Internet e e-mail no ambiente de trabalho estão sendo utilizados para finalidades pessoais?",
+                opcoes: [
+                    "A. O empregador poderá fazer essa verificação, se o funcionário for informado depois de cada sessão de verificação",
+                    "B. O empregador poderá fazer essa verificação se os funcionários forem informados que isso pode acontecer",
+                    "C. O empregador poderá fazer essa verificação se um firewall também estiver instalado"
+                ]
+            }
+        ];
+
+        function renderizarPerguntas() {
+            const container = document.getElementById('perguntas-container');
+            container.innerHTML = '';
+            
+            perguntas.forEach((p, index) => {
+                const card = document.createElement('div');
+                card.className = 'pergunta-card';
+                card.id = `pergunta-${index}`;
+                
+                const header = document.createElement('div');
+                header.className = 'pergunta-header';
+                header.innerHTML = `
+                    <span class="pergunta-numero">${index + 1} de 40</span>
+                `;
+                
+                const texto = document.createElement('div');
+                texto.className = 'pergunta-texto';
+                texto.textContent = p.pergunta;
+                
+                const opcoes = document.createElement('ul');
+                opcoes.className = 'opcoes';
+                
+                p.opcoes.forEach((opcao, optIndex) => {
+                    const li = document.createElement('li');
+                    li.className = 'opcao';
+                    
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `pergunta-${index}`;
+                    radio.value = opcao.charAt(0);
+                    radio.id = `pergunta-${index}-opcao-${optIndex}`;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `pergunta-${index}-opcao-${optIndex}`;
+                    label.textContent = opcao;
+                    
+                    li.appendChild(radio);
+                    li.appendChild(label);
+                    
+                    li.addEventListener('click', function(e) {
+                        if (e.target.tagName !== 'INPUT') {
+                            radio.checked = true;
+                        }
+                    });
+                    
+                    opcoes.appendChild(li);
+                });
+                
+                card.appendChild(header);
+                card.appendChild(texto);
+                card.appendChild(opcoes);
+                
+                container.appendChild(card);
+            });
+        }
+
+        function limparRespostas() {
+            for (let i = 0; i < 40; i++) {
+                const radios = document.getElementsByName(`pergunta-${i}`);
+                radios.forEach(radio => {
+                    radio.checked = false;
+                });
+                
+                const card = document.getElementById(`pergunta-${i}`);
+                const opcoes = card.querySelectorAll('.opcao');
+                opcoes.forEach(op => {
+                    op.classList.remove('correta', 'errada');
+                });
+            }
+            document.getElementById('resultado').textContent = '0/40';
+            
+            // Remover feedback anterior se existir
+            const oldFeedback = document.querySelector('.feedback');
+            if (oldFeedback) oldFeedback.remove();
+        }
+
+        function calcularAcertos() {
+            let acertos = 0;
+            let respondidas = 0;
+            
+            // Resetar classes
+            for (let i = 0; i < 40; i++) {
+                const card = document.getElementById(`pergunta-${i}`);
+                const opcoes = card.querySelectorAll('.opcao');
+                opcoes.forEach(op => {
+                    op.classList.remove('correta', 'errada');
+                });
+            }
+            
+            for (let i = 0; i < 40; i++) {
+                const radios = document.getElementsByName(`pergunta-${i}`);
+                let selecionada = null;
+                
+                for (let radio of radios) {
+                    if (radio.checked) {
+                        selecionada = radio.value;
+                        respondidas++;
+                        break;
+                    }
+                }
+                
+                const correta = GABARITO[i];
+                const card = document.getElementById(`pergunta-${i}`);
+                const opcoes = card.querySelectorAll('.opcao');
+                
+                if (selecionada) {
+                    opcoes.forEach(op => {
+                        const letra = op.querySelector('input').value;
+                        if (letra === correta) {
+                            op.classList.add('correta');
+                        } else if (letra === selecionada && letra !== correta) {
+                            op.classList.add('errada');
+                        }
+                    });
+                    
+                    if (selecionada === correta) {
+                        acertos++;
+                    }
+                } else {
+                    // Se não respondeu, mostra apenas a correta
+                    opcoes.forEach(op => {
+                        const letra = op.querySelector('input').value;
+                        if (letra === correta) {
+                            op.classList.add('correta');
+                        }
+                    });
+                }
+                
+                // Adicionar informação do gabarito
+                const gabaritoInfo = document.createElement('div');
+                gabaritoInfo.className = 'gabarito-info';
+                gabaritoInfo.textContent = `✓ Resposta correta: ${correta}`;
+                
+                // Remover gabarito info antigo se existir
+                const oldGabaritoInfo = card.querySelector('.gabarito-info');
+                if (oldGabaritoInfo) oldGabaritoInfo.remove();
+                
+                card.appendChild(gabaritoInfo);
+            }
+            
+            document.getElementById('resultado').textContent = `${acertos}/40`;
+            
+            // Mostrar feedback
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            if (acertos === 40) {
+                feedback.innerHTML = '🎉 Parabéns! Você acertou todas as 40 questões!';
+            } else {
+                feedback.innerHTML = `Você acertou ${acertos} de 40 questões (${respondidas} respondidas). Continue treinando!`;
+            }
+            
+            // Remover feedback anterior se existir
+            const oldFeedback = document.querySelector('.feedback');
+            if (oldFeedback) oldFeedback.remove();
+            
+            document.getElementById('perguntas-container').prepend(feedback);
+        }
+
+        // Inicializar
+        renderizarPerguntas();
+    </script>
+</body>
+</html>
